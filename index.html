@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sathya Gnana Sabai · Vadalur in 3D</title>
+<meta name="description" content="An interactive architectural study of Sathya Gnana Sabai in Vadalur, Tamil Nadu. Visit the hall, roof, gardens and entrance by day or by night.">
+<meta name="theme-color" content="#12222d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='8' width='32' height='32' fill='%2314232a'/%3E%3Cpath d='M6 23V12L16 6L26 12V23ZM6 12H26M12 23V15H20V23' fill='none' stroke='%23ffe4aa' stroke-width='1.8'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0;overflow:hidden;background:#172431;color:#fffaf1;font:14px/1.3 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{--gold:#ffe0a9;--glass:rgba(19,28,31,.84);--line:#ffffff29;--pad:clamp(16px,3vw,46px);user-select:none}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#scene:active{cursor:grabbing}
+header,footer,#tools,#instructions{position:absolute;z-index:2;pointer-events:none}
+header,footer{left:0;right:0;display:flex;padding:var(--pad);gap:12px}
+header{top:0;padding-top:calc(var(--pad)*.78 + env(safe-area-inset-top));align-items:center;justify-content:space-between;background:linear-gradient(180deg,#08151e9c,transparent);padding-bottom:56px}
+footer{bottom:0;justify-content:center;align-items:end;padding-bottom:calc(var(--pad)*.76 + env(safe-area-inset-bottom));padding-top:72px;background:linear-gradient(0deg,#0912168c,transparent)}
+h1{font:normal clamp(24px,2.45vw,40px)/1.06 Georgia,serif;letter-spacing:-.026em;margin:0 0 7px;text-shadow:0 2px 11px #09162255}
+#location{font:600 10px/1.3 system-ui,sans-serif;letter-spacing:.23em;display:flex;align-items:center;gap:10px;text-transform:uppercase;text-shadow:0 2px 8px #101921}
+#location:before{content:"";width:25px;height:2px;background:var(--gold)}
+.panel{display:flex;align-items:center;pointer-events:auto;background:var(--glass);border:1px solid var(--line);box-shadow:0 6px 26px #0f171924;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:5px;gap:3px;border-radius:100px}
+button,a{color:inherit;font:500 13px/1.3 system-ui,sans-serif}
+button{border:0;background:transparent;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:50px;cursor:pointer;padding:0 17px;height:40px;transition:background .18s,color .18s;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
+button[aria-pressed=true],#retry{background:#ffe4b8;color:#202522}
+@media(hover:hover){button:hover:not([aria-pressed=true]){background:#ffffff21}}
+button:active{transform:scale(.96)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#tools{right:var(--pad);bottom:calc(var(--pad)*.76 + env(safe-area-inset-bottom));flex-direction:column;pointer-events:auto}
+#tools button{width:40px;padding:0}
+#tools .sep{width:22px;height:1px;background:var(--line);margin:2px}
+#instructions{bottom:calc(82px + var(--pad)*.76 + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;background:rgba(16,27,32,.67);padding:8px 16px;border-radius:20px;transition:opacity .45s;font-size:12px;letter-spacing:.015em}
+#instructions span{color:var(--gold);padding:0 6px}
+#loading{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#2e4550,#101d26);transition:opacity .4s}
+#loading.done{opacity:0;pointer-events:none}
+#loading .mark{width:70px;height:70px;color:var(--gold);justify-self:center;stroke-width:1.15}
+#loading h2{font:normal 30px Georgia,serif;letter-spacing:-.02em;margin:18px 14px 12px}
+#status{font:normal 13px/1.65 system-ui,sans-serif;max-width:360px;margin:0 auto;color:#d2dce0;padding:0 18px}
+#retry{margin:20px auto 0}
+#track{width:162px;margin:25px auto;height:2px;background:#ffffff20;overflow:hidden}
+#bar{height:100%;width:9%;background:var(--gold);transition:width .4s}
+[hidden]{display:none!important}
+@media(max-width:880px){#tools{bottom:calc(104px + env(safe-area-inset-bottom))}nav button{padding:0 11px;font-size:12px}#instructions{bottom:calc(92px + env(safe-area-inset-bottom))}}
+@media(max-width:660px){
+header{padding-top:calc(21px + env(safe-area-inset-top));align-items:flex-start}h1{font-size:clamp(19px,5.6vw,28px)}#location{font-size:8px;letter-spacing:.19em;gap:6px}#location:before{width:15px}
+#light{padding:3px}#light button{width:38px;height:36px;padding:0}#light .label{display:none}
+footer{padding:60px 8px calc(14px + env(safe-area-inset-bottom))}nav.panel{padding:4px;border-radius:18px;width:100%;max-width:450px;gap:0}nav button{font-size:clamp(9px,2.65vw,12px);height:52px;flex:1;gap:5px;padding:0 2px;flex-direction:column;border-radius:14px}
+#tools{right:12px;padding:3px}#tools button{height:37px;width:37px}#instructions{font-size:11px;padding:7px 11px}
+}
+@media(max-height:500px){header{padding:12px 18px 28px}footer{padding:26px 10px 12px}h1{font-size:22px}#location{display:none}#tools{right:14px;bottom:74px;padding:3px}#tools button{height:32px;width:32px}#instructions{display:none}nav button{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="scene" aria-label="Interactive 3D model of Sathya Gnana Sabai. Drag to orbit, scroll to zoom and right-drag to move." tabindex="0"></canvas>
+<header>
+<div><h1>Sathya Gnana Sabai</h1><div id="location">Vadalur · Tamil Nadu</div></div>
+<div class="panel" id="light" role="group" aria-label="Light">
+<button id="day" aria-label="Day" aria-pressed="true" title="Day"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.45 1.45m11.3 11.3 1.45 1.45M4.9 19.1l1.45-1.45m11.3-11.3 1.45-1.45"/></svg><span class="label">Day</span></button>
+<button id="night" aria-label="Night" aria-pressed="false" title="Night"><svg viewBox="0 0 24 24"><path d="M21 13.7A9.15 9.15 0 1 1 10.3 3 8 8 0 0 0 21 13.7Z"/></svg><span class="label">Night</span></button>
+</div>
+</header>
+<footer>
+<nav class="panel" aria-label="Viewpoints">
+<button data-view="hall" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 20h20M4 20V10h16v10M3 10l9-6 9 6M12 4V2m-3 18v-5a3 3 0 0 1 6 0v5"/></svg>Hall</button>
+<button data-view="gate"><svg viewBox="0 0 24 24"><path d="M3 21V7h18v14M6 7V4h12v3M8 21V11h8v10M1 21h22m-11-10v10"/></svg>Entrance</button>
+<button data-view="passage"><svg viewBox="0 0 24 24"><path d="M3 21V3h18v18ZM3 21l6-6V9L3 3m18 18-6-6V9l6-6M9 9h6m-6 6h6"/></svg>Passage</button>
+<button data-view="roof"><svg viewBox="0 0 24 24"><path d="M2 19 6 9l6-3 6 3 4 10H2Zm4-10h12m-6-3V2M7 19l3-10m7 10-3-10M3 22h18"/></svg>Roof</button>
+<button data-view="aerial"><svg viewBox="0 0 24 24"><path d="m2 10 10-6 10 6-10 6-10-6Zm0 5 10 6 10-6"/></svg>Aerial</button>
+<button data-view="plan"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M7 10l3-3h4l3 3v4l-3 3h-4l-3-3z"/></svg>Plan</button>
+</nav>
+</footer>
+<div class="panel" id="tools" role="group" aria-label="Camera controls">
+<button id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button><div class="sep" id="rule"></div>
+<button id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+</div>
+<div id="instructions">Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Right-drag to pan</div>
+<div id="loading" role="status">
+<svg viewBox="0 0 64 64" class="mark"><path d="M5 55h54M9 51h46M12 51V30h40v21M8 30l6-12 13-5h10l13 5 6 12M12 26h40M14 18h36M24 18l-3 8m19-8 3 8M32 13V4m-2 5h4M16 51V40a3 3 0 0 1 6 0v11M27 51V39a5 5 0 0 1 10 0v12m5 0V40a3 3 0 0 1 6 0v11"/></svg>
+<h2>Sathya Gnana Sabai</h2>
+<div id="status">Preparing the 3D viewer…</div>
+<div id="track"><div id="bar"></div></div>
+<button id="retry" hidden onclick="location.reload()">Try again</button>
+</div>
+<noscript>Enable JavaScript to explore the 3D model.</noscript>
+<script type="module">
+const el=id=>document.getElementById(id);
+const canvas=el('scene'),loading=el('loading'),msg=el('status'),bar=el('bar');
+function progress(text,p){msg.textContent=text;bar.style.width=p+'%'}
+function fail(reason){
+  loading.hidden=false;loading.classList.remove('done');el('track').hidden=true;el('retry').hidden=false;
+  msg.textContent=reason;
+}
+async function start(){
+  const [T,{OrbitControls},{GLTFLoader},{DRACOLoader}]=await Promise.all([
+    import('three'),import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/loaders/GLTFLoader.js'),import('three/addons/loaders/DRACOLoader.js')
+  ]);
+  const V=(...a)=>new T.Vector3(...a), compact=matchMedia('(pointer:coarse)').matches;
+  const render=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+  render.toneMapping=T.ACESFilmicToneMapping;
+  render.toneMappingExposure=1.04;
+  render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;
+  render.shadowMap.autoUpdate=false;
+  render.shadowMap.needsUpdate=true;
+  let shaderIssue=false;
+  render.debug.onShaderError=(gl,pr,v,f)=>{
+    shaderIssue=true;
+    const message=gl.getShaderInfoLog(f)||gl.getShaderInfoLog(v)||gl.getProgramInfoLog(pr);
+    console.warn(message);fail('This browser could not draw the scene. '+message.slice(0,185))
+  };
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('The browser paused 3D graphics. Close any unused tabs and reload the viewer.')});
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(46,1,.09,1100);
+  const controls=new OrbitControls(cam,canvas);
+  controls.minDistance=.85;controls.maxDistance=295;controls.minPolarAngle=.00001;
+  controls.enableDamping=false;controls.rotateSpeed=.58;controls.zoomSpeed=.94;
+  controls.panSpeed=.86;controls.target.set(0,6,3);
+  const boundsLow=V(-85,.18,-72),boundsHigh=V(85,33,112);
+  const night={value:0},sunDirection={value:V(.77,.69,-.47).normalize()};
+  const sky=new T.Mesh(new T.SphereGeometry(780,44,30),new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,uniforms:{night,sunDirection},
+    vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform float night;
+uniform vec3 sunDirection;
+varying vec3 dir;
+float rand21(vec2 p) {
+  vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float noise(vec2 p) {
+  vec2 c=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(rand21(c),rand21(c+vec2(1,0)),f.x),
+    mix(rand21(c+vec2(0,1)),rand21(c+1.),f.x),f.y);
+}
+void main(){
+  vec3 d=normalize(dir);
+  float h=max(d.y,0.);
+  vec2 p=d.xz/(h+.19)*2.;
+  mat2 m=mat2(1.63,1.17,-1.17,1.63);
+  float n=.52*noise(p)+.25*noise(m*p)+.13*noise(m*m*p)+.07*noise(m*m*m*p)+.03*noise(m*m*m*m*p);
+  float cloud=smoothstep(.45,.77,n)*smoothstep(0.,.16,h);
+  vec3 dayColor=mix(vec3(1.55,1.69,1.88), vec3(.07,.31,.73),1.-exp(-4.85*h));
+  float a=max(0.,dot(d,sunDirection));
+  dayColor+=vec3(1.,.81,.53)*(.14*pow(a,4.)+1.1*pow(a,32.)+3.8*pow(a,350.)+24.*smoothstep(.99988,.99994,a));
+  dayColor=mix(dayColor,vec3(2.55,2.5,2.42),.76*cloud);
+  vec3 nightColor=mix(vec3(.037,.065,.13),vec3(.0018,.005,.021),1.-exp(-5.*h));
+  nightColor+=vec3(.018,.028,.055)*cloud;
+  vec2 st=vec2(atan(d.z,d.x),asin(clamp(d.y,-1.,1.)))*148.;
+  float star=rand21(floor(st));
+  nightColor+=vec3(.51,.68,1.)*smoothstep(.992,1.,star)*(1.-smoothstep(.02,.23,length(fract(st)-.5)))*smoothstep(.015,.34,h);
+  vec3 color=mix(dayColor,nightColor,night);
+  color=mix(color,mix(vec3(.27,.24,.17),vec3(.009,.012,.02),night),smoothstep(.0,.26,-d.y));
+  gl_FragColor=vec4(color,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`
+  }));
+  sky.frustumCulled=false;sky.renderOrder=9999;scene.add(sky);
+  const hemi=new T.HemisphereLight(0xe3eeff,0xcab592,1.2),key=new T.DirectionalLight(0xffedd5,2.9);
+  scene.add(hemi,key,key.target);
+  key.target.position.set(0,1,18);key.castShadow=true;
+  const sc=key.shadow.camera;
+  Object.assign(sc,{left:-74,right:74,bottom:-60,top:60,near:5,far:250});sc.updateProjectionMatrix();
+  const size=Math.min(render.capabilities.maxTextureSize,compact?2048:4096);
+  key.shadow.mapSize.set(size,size);key.shadow.bias=-.00009;key.shadow.normalBias=.023;
+  scene.fog=new T.FogExp2(0xd2dfec,.00375);
+  const pm=new T.PMREMGenerator(render),envScene=new T.Scene(),envSky=sky.clone();
+  envScene.add(envSky);
+  const environment=pm.fromScene(envScene,.025,.1,1000);
+  scene.environment=environment.texture;pm.dispose();
+  const lamps=new Set(),mats=new Set();
+  const litCode=`uniform float night;
+varying vec3 where;
+float bell(float d){return exp2(-d*d);}
+float gridDist(float x,float pitch){return abs(mod(x+.5*pitch,pitch)-.5*pitch);}
+vec3 illuminate(vec3 p,vec3 N,vec3 albedo){
+  float x=abs(p.x),z=p.z,y=p.y;
+  float a=floor(atan(x,z+.00001)*1.27323954+.5)*.78539816;
+  vec2 face=vec2(sin(a),cos(a));
+  float r=dot(vec2(x,z),face),u=dot(vec2(x,z),vec2(face.y,-face.x));
+  float dir=dot(vec3(sign(p.x)*face.x,0.,face.y),N);
+  float octDist=abs(r-14.47);
+  float shade=1.-.24*bell((y-.12)*1.7)*bell(octDist*.62);
+  if(y<4. && r<14.6)shade*=.68+.32*smoothstep(10.,14.6,r);
+  if(z>32. && z<78. && x<10. && y<4.1)shade*=.65+.35*smoothstep(4.9,9.8,x);
+  if(night<.001)return vec3(shade,0.,0.);
+  float hall=0.,flood=0.,walk=0.,metal=0.;
+  if(r<24.){
+    float opening=gridDist(u,3.13);
+    hall=(.52+1.25*bell(opening*1.12))*bell((r-13.24)*.48)*bell((y-2.8)*.39)*(.8-.4*dir);
+    float cone=clamp((5.8-y)*.59+.56,.62,3.2);
+    flood=(.52+2.48*bell(u/cone))*bell(octDist*.44)*bell((y-4.34)*.35)*(.68+.32*dir);
+    flood+=.54*bell((r-15.9)*.32)*bell(y*.69)*bell(u*.37);
+    flood+=.24*bell((r-20.2)*.34)*bell(y*1.43)*bell(u*.34);
+    metal=(.28+1.18*bell(u*.49))*smoothstep(6.15,8.,y)*(.65+.35*max(N.y,0.));
+    metal+=.46*smoothstep(13.,17.,y);
+    metal*=.17+.84*max(dot(N,normalize(vec3(p.x,.65*r,p.z)+vec3(1.35,0.,1.12))),0.);
+    if(z>11. && x<12.)hall+=1.28*bell((y-3.1)*.37)*bell((z-15.)*.32)*bell(x*.21);
+  }
+  if(z>14. && z<35.){
+    hall+=bell((y-3.7)*.26)*bell((z-25.25)*.28)*(.65+1.53*bell(gridDist(x,5.)*.61))*bell(x*.068);
+    flood+=.63*bell((x-9.7)*.35)*bell((y-3.6)*.31)*bell((z-20.)*.16);
+  }
+  if(z>29. && z<80. && y<4.2){
+    float tubes=gridDist(71.394-z,3.3515);
+    float dist2=pow(abs(x-2.6),2.)+pow(abs(y-3.99),2.)+tubes*tubes;
+    walk=(.42+3.32/(1.6+dist2))*(1.-smoothstep(4.9,9.1,x))*smoothstep(30.,34.,z)*(1.-smoothstep(73.,79.,z));
+    walk*=.67+.33*max(N.y,0.)+.19*bell(tubes*.58);
+    walk+=.42*bell((x-7.5)*.57)*bell(tubes*.43);
+  }
+  if(z>68.){
+    float lateral=min(abs(x-5.375),x);
+    walk+=(.49+1.67*bell(lateral*.53))*bell((y-4.7)*.29)*bell((z-78.3)*.37)*bell(x*.075);
+    walk+=.61*bell((z-79.5)*.29)*bell(x*.15)*bell(y*.48);
+  }
+  return vec3(shade,night*(hall+flood+metal),night*walk);
+}
+`;
+  function illumination(shader) {
+    shader.uniforms.night=night;
+    shader.vertexShader='varying vec3 where;\n'+shader.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\nwhere=(modelMatrix * vec4(transformed,1.)).xyz;');
+    shader.fragmentShader=litCode+'\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 lightFactors=illuminate(where,inverseTransformDirection(normal,viewMatrix),diffuseColor.rgb);
+      outgoingLight*=lightFactors.x;
+      outgoingLight+=diffuseColor.rgb*(vec3(1.0,.555,.26)*lightFactors.y+vec3(1.,.736,.47)*lightFactors.z);
+      #include <opaque_fragment>`);
+  }
+  const loader=new GLTFLoader();
+  const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+  draco.setWorkerLimit(compact?2:4);loader.setDRACOLoader(draco);draco.preload();
+  const current=new URL(location.href);
+  const presets={
+    hall:[[36.31,3.165,-12.01],[0,6.122,3.24],46],
+    gate:[[.33,1.66,105.41],[0,3.03,77.91],36],
+    passage:[[-.36,1.535,61.42],[0,2.056,24.93],49],
+    roof:[[12,13.91,-20],[0,13.92,0],28],
+    aerial:[[86.2,86.75,141.5],[0,1.8,26.5],38],
+    plan:[[0,184,21.1],[0,0,21.09],47]
+  };
+  let active='hall',ready=false,nearPreset=true,req;
+  const buttons=[...document.querySelectorAll('nav button')];
+  function draw(){
+    req=0;
+    if(!ready)return;
+    const pan=controls.target.clone().clamp(boundsLow,boundsHigh).sub(controls.target);
+    cam.position.add(pan);controls.target.add(pan);cam.position.y=Math.max(.25,cam.position.y);
+    cam.near=Math.max(.09,(cam.position.y-19)*.14);
+    cam.updateProjectionMatrix();cam.lookAt(controls.target);sky.position.copy(cam.position);
+    scene.fog.density=(night.value?.0039:.0032)*Math.min(1,46/Math.max(1,cam.position.y));
+    render.render(scene,cam);
+  }
+  function request(){if(ready&&!req)req=requestAnimationFrame(draw)}
+  function remember(){
+    current.searchParams.set('view',active);current.searchParams.set('light',night.value?'night':'day');
+    if(location.protocol.startsWith('http'))history.replaceState(null,'',current);
+  }
+  function view(k){
+    if(!Object.hasOwn(presets,k))k='hall';
+    active=k;nearPreset=true;
+    const [pos,aim,angle]=presets[k],aspect=cam.aspect,aspectMin=k==='plan'?.77:k==='aerial'?.92:k==='roof'?1.32:k==='passage'?.68:1.35;
+    let ratio=Math.max(1,aspectMin/aspect);
+    if(k==='plan'&&aspect>.9)ratio=1.07;
+    if(k==='aerial'&&aspect<1.15)ratio*=1.15;
+    if(k==='passage')ratio=Math.min(1.3,ratio);
+    const mult=Math.min(1.45,ratio);
+    cam.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(T.MathUtils.degToRad(angle*.5))*mult));
+    cam.updateProjectionMatrix();
+    cam.position.set(...pos);controls.target.set(...aim);
+    if(ratio>mult){
+      cam.position.sub(controls.target).multiplyScalar(ratio/mult).add(controls.target);
+      if(k==='hall')cam.position.y=7.8;
+      if(k==='gate')cam.position.y=2.7;
+    }
+    controls.update();
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===k)));
+    request();remember();
+  }
+  function light(on){
+    night.value=on?1:0;
+    el('night').setAttribute('aria-pressed',String(on));el('day').setAttribute('aria-pressed',String(!on));
+    hemi.color.set(on?0x889ed9:0xdaeaff);hemi.groundColor.set(on?0x605368:0xd9b994);
+    hemi.intensity=on?.31:1.06;key.intensity=on?.44:2.84;
+    key.color.set(on?0xb2cfff:0xffead1);
+    key.position.copy(key.target.position).addScaledVector(sunDirection.value,125);
+    scene.environmentIntensity=on?.09:.46;
+    scene.fog.color.set(on?0x324567:0xd5e0e9);
+    scene.fog.density=on?.0039:.0032;
+    lamps.forEach(m=>{m.emissive.set(0xffd399);m.emissiveIntensity=on?3.6:0});
+    render.toneMappingExposure=on?1.08:.96;
+    request();remember();
+  }
+  function sizeScene(){
+    cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+    render.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt((compact?1600000:3200000)/(innerWidth*innerHeight))));
+    render.setSize(innerWidth,innerHeight,false);
+    if(nearPreset&&ready)view(active);request();
+  }
+  function dismiss(){el('instructions').style.opacity='0'}
+  function moved(){
+    dismiss();nearPreset=false;
+    buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+  }
+  function zoom(amount){
+    moved();const p=cam.position.clone().sub(controls.target);
+    cam.position.copy(controls.target).add(p.setLength(T.MathUtils.clamp(p.length()*amount,.85,295)));
+    controls.update();request();
+  }
+  controls.addEventListener('start',moved);controls.addEventListener('change',request);
+  sizeScene();window.addEventListener('resize',sizeScene);
+  buttons.forEach(b=>b.onclick=()=>{dismiss();view(b.dataset.view)});
+  el('day').onclick=()=>light(false);el('night').onclick=()=>light(true);
+  el('plus').onclick=()=>zoom(.79);el('minus').onclick=()=>zoom(1/.79);
+  el('reset').onclick=()=>view(active);
+  if(!document.fullscreenEnabled){el('full').hidden=true;el('rule').hidden=true}
+  el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('full').hidden=true;el('rule').hidden=true}};
+  document.addEventListener('fullscreenchange',()=>{el('full').title=document.fullscreenElement?'Exit full screen':'Full screen';el('full').setAttribute('aria-label',el('full').title)});
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const k=e.key.toLowerCase();if(k==='n'||k==='d')light(k==='n');
+    if(k==='r')view(active);
+    if(k==='+'||k==='=')zoom(.79);
+    if(k==='-')zoom(1/.79);
+    if(/^[1-6]$/.test(k))view(Object.keys(presets)[+k-1]);
+  });
+  if(compact)el('instructions').innerHTML='Drag to orbit <span>·</span> Pinch to zoom';
+  progress('Loading the model…',18);
+  const startView=current.searchParams.get('view'),atNight=current.searchParams.get('light')==='night';
+  const gltf=await loader.loadAsync('./garden-web.glb',ev=>{
+    const portion=Math.min(1,ev.loaded/(ev.total||15858388));
+    progress(portion>.995?'Decoding the model…':'Loading the model · '+Math.round(portion*100)+'%',18+65*portion)
+  });
+  progress('Building the scene…',85);
+  gltf.scene.traverse(o=>{
+    if(!o.isMesh)return;
+    o.castShadow=true;o.receiveShadow=true;
+    let m=o.material,ancestry=o.name;
+    for(let p=o.parent;p;p=p.parent)ancestry+=' '+p.name;
+    if(/Ivory paint/i.test(m.name)&&/floodlight|ceiling[_ ]fixtures|raised[_ ]gateway/i.test(ancestry)){
+      m=o.material=m.clone();lamps.add(m);
+    }
+    if(mats.has(m))return;mats.add(m);
+    if(m.map)m.map.anisotropy=Math.min(render.capabilities.getMaxAnisotropy(),compact?4:8);
+    if(m.transparent)m.depthWrite=false;
+    m.onBeforeCompile=illumination;
+  });
+  scene.add(gltf.scene);draco.dispose();
+  const soil=[...mats].find(m=>m.name==='Ground | warm sand');
+  if(soil){
+    const plane=new T.PlaneGeometry(1600,1600,8,8);
+    const uv=plane.getAttribute('uv');
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*133,uv.getY(i)*133);
+    const surround=new T.Mesh(plane,soil);
+    surround.rotation.x=-Math.PI/2;surround.position.y=-.18;
+    surround.receiveShadow=true;scene.add(surround);
+  }
+  view(startView);light(atNight);
+  await render.compileAsync(scene,cam);
+  progress('Lighting the hall…',97);
+  render.shadowMap.needsUpdate=true;
+  ready=true;draw();
+  if(shaderIssue)return;
+  loading.classList.add('done');
+  setTimeout(()=>{if(loading.classList.contains('done'))loading.hidden=true},460);
+  setTimeout(dismiss,6500);
+}
+start().catch(e=>{console.error(e);fail(/WebGL/i.test(e.message)?'Enable hardware acceleration in a WebGL 2 browser to view the model.':'The 3D viewer could not load. Check your connection and try again. '+e.message.slice(0,105))});
+
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sathya Gnana Sabai · Vadalur in 3D · V11</title>
+<title>Sathya Gnana Sabai · Vadalur in 3D · V11.1</title>
 <meta name="description" content="An interactive architectural study of Sathya Gnana Sabai in Vadalur, Tamil Nadu. Visit the hall, roof, gardens and entrance by day or by night.">
 <meta name="theme-color" content="#12222d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='8' width='32' height='32' fill='%2314232a'/%3E%3Cpath d='M6 23V12L16 6L26 12V23ZM6 12H26M12 23V15H20V23' fill='none' stroke='%23ffe4aa' stroke-width='1.8'/%3E%3C/svg%3E">
@@ -447,7 +447,8 @@ For more information, please refer to <http://unlicense.org>
 <path d="M-8.7 21.1V12H8.7V21.1M8.7 23.8V26H1.3M-8.7 23.8V26H-1.3" fill="#92735f"/>
 <path d="M-10 32V98H10V32Z" fill="#65584a"/>
 <path d="M0 78V14M-12 22.4H12M-4.5 16.35H4.5" stroke-width="1.05" stroke="#ffedd5"/>
-<path d="M-4.1 22.4V12.6L-5.25 12.6-12.6 5.25V-5.25L-5.25-12.6H5.25L12.6-5.25V5.25L5.25 12.6H4.1V22.4M-4.1 14.6H-7.6V18.34H-4.1M4.1 14.6H7.6V18.34H4.1" stroke="#ffe8b6" stroke-width=".51" fill="none" stroke-linejoin="round"/>
+<path d="M-4.1 18.34V12.6L-5.25 12.6-12.6 5.25V-5.25L-5.25-12.6H5.25L12.6-5.25V5.25L5.25 12.6H4.1V18.34M-4.1 14.6H-7.6V18.34H-4.1M4.1 14.6H7.6V18.34H4.1" stroke="#ffe8b6" stroke-width=".51" fill="none" stroke-linejoin="round"/>
+<path d="M-8.6 19.35H-2.48M2.48 19.35H8.6" stroke="#534839" stroke-width=".55"/>
 <circle cx="-6.38" cy="16.35" r=".94" fill="#ebf6ff"/><circle cx="6.38" cy="16.35" r=".94" fill="#ffbe42"/>
 </g>
 <g id="facing"><path fill="#a3ffe324" stroke="none" d="M0 0-15-27Q0-34 15-27Z"/><path fill="#bdffe5" stroke="#192625" d="M0-8 5 5 0 3-5 5Z"/></g><text x="0" y="-37" text-anchor="middle" stroke="#172428" stroke-width="2.5" paint-order="stroke" fill="#fff9eb" font-size="9" font-weight="700">N</text>
@@ -469,7 +470,8 @@ For more information, please refer to <http://unlicense.org>
 <div id="routes" class="panel"><button data-view="field">Open field</button><button data-view="return">Behind Porsabai</button><button data-view="west">West door</button><button data-view="cross">Cross passage</button><button data-view="east">East door</button><button data-view="loop">Shrine loop</button><button data-view="gallery">Gallery</button><button data-view="chain">Iron chains</button>
 <button data-view="close">Door detail</button>
 <button data-view="returnDoor">Return door</button>
-<button data-view="marbleView">Stone floor</button></div>
+<button data-view="marbleView">Stone floor</button>
+<button data-view="westWall">West wall</button><button data-view="eastWall">East wall</button></div>
 <nav class="panel" aria-label="Viewpoints">
 <button data-view="hall" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 20h20M4 20V11h16v10M3 10l9-6 9 6M12 4V2m-3 18v-5a3 3 0 0 1 6 0v5"/></svg>Hall</button>
 <button data-view="gate"><svg viewBox="0 0 24 24"><path d="M3 21V9h18v14M6 7V4h12v3M8 21V11h8v10M1 21h22m-11-10v10"/></svg>Entrance</button>
@@ -516,7 +518,7 @@ async function structureTexture11(T,renderer){
   if('DecompressionStream' in globalThis&&gl.getParameter(gl.MAX_3D_TEXTURE_SIZE)>=384){
     try{
       const local=document.getElementById('field11').textContent.trim();
-      const compressed=local?Uint8Array.from(atob(local),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('./daylight-v11.bin')).arrayBuffer());
+      const compressed=local?Uint8Array.from(atob(local),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('./daylight-v111.bin')).arrayBuffer());
       const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
       const raw=await new Response(stream).arrayBuffer();
       if(raw.byteLength===288*384*48*2){bytes=new Uint8Array(raw);ok=true}
@@ -1540,7 +1542,9 @@ function makeWalk({T,camera,controls,renderer,model,stage,requestFrame,onChange,
       if(a>7.89)return true;
       if(a>2.49 && abs(z-13.65)<.53 && abs(a-4.06)>.714)return true;
       if(a>5.68 && z<14.46 && a+z>19.04)return true;
-      if(a>2.51 && abs(z-19.35)<.49 && abs(a-3.98)>.52)return true;
+      // The two cross-passage walls are continuous. Reach the side halls
+      // through the middle bay, then use the rear arches for the gallery.
+      if(a>2.51 && abs(z-19.35)<.49)return true;
       if(abs(a-5.974)<.42 && (abs(z-24.928)<.49 || abs(z-19.847)<.49))return true;
       if(abs(x-5.34)<.38 && abs(z-18.87)<.41)return true;
       if(z>25.23 && a>.585 && abs(a-3.48)>.286)return true;
@@ -1593,7 +1597,7 @@ function makeWalk({T,camera,controls,renderer,model,stage,requestFrame,onChange,
       for(let d=.06;d<reach;d+=.065){
         const x=(followPos.x-direction.x*d)/X,z=(followPos.z-direction.z*d)/X,y=origin-direction.y*d;
         const lintel=(z>25.08&&z<26.64&&abs(x)<9)||(abs(x)>7.1&&abs(x)<9.24&&abs(z-22.4175)<1.3);
-        const aisle=abs(x)>2.3 && abs(x)<8.7 && (abs(z-13.65)<.65||abs(z-19.35)<.59);
+        const aisle=abs(x)>2.3 && abs(x)<8.7 && abs(z-13.65)<.65;
         const ceiling=lintel||aisle?3.12:z>32&&z<78&&abs(x)<10?3.48:oct(x,z)<14.96?4.19:abs(x)<9&&z>11.5&&z<26.6?4.16:100;
         // Check the near-plane corners, including the swept radius of the lens.
         const ex=.086*cos(yaw)/X,ez=.086*sin(yaw)/X;
@@ -2086,7 +2090,7 @@ function makeMotion(T,cam,controls) {
       if(z<14.15&&x>=3.3&&x+z>19.07)return true;
       if(Math.abs(z-13.65)<.54&&(Math.abs(x-4.06)>.72||y>3.22))return true;
       if(z>25.3&&x>.65&&Math.abs(x-3.48)>.32)return true;
-      if(Math.abs(z-19.35)<.49&&x>2.35&&(Math.abs(x-3.98)>.54||y>3.17))return true;
+      if(Math.abs(z-19.35)<.49&&x>2.35)return true;
       if(z<14.1&&x<2.43&&y<2.18)return true;
       if(Math.abs(z-16.35)<1.58&&x>5.59&&x<7.14)return true;
       if(Math.abs(z-16.35)<.52&&x>4.81&&x<5.9&&y<2.14)return true;
@@ -3173,6 +3177,8 @@ draco._loadLibrary=async (name,type)=>{
     sirsabai:[[.15,2.22,16.385],[-5.91,2.979,16.35],39],
     porsabai:[[-.15,2.22,16.385],[5.91,2.979,16.35],39],
     cross:[[0,2.57,22.4175],[0,2.74,14.8],74],
+    westWall:[[-.94,2.28,22.75],[-3.96,2.54,19.56],39],
+    eastWall:[[.94,2.28,22.75],[3.96,2.54,19.56],39],
     east:[[11.7,1.975,22.4175],[0,2.58,22.4175],63],
     west:[[-11.7,1.975,22.4175],[0,2.58,22.4175],63],
     gallery:[[12.87,2.20,3.81],[11.39,2.29,-.34],78],
@@ -3396,7 +3402,7 @@ draco._loadLibrary=async (name,type)=>{
   progress('Loading the model.',18);
   const startMode=current.searchParams.get('mode'),startWalk=['walk','follow'].includes(startMode);
   const startView=current.searchParams.get('view'),atNight=current.searchParams.get('light')==='night';
-  const gltf=await loader.loadAsync('./garden-web.glb?v=11',ev=>{const p=Math.min(1,ev.loaded/(ev.total||23809276));progress(p>.995?'Decoding the model.':'Loading the model · '+Math.round(p*100)+'%',18+65*p)});
+  const gltf=await loader.loadAsync('./garden-web-v111.glb',ev=>{const p=Math.min(1,ev.loaded/(ev.total||23649860));progress(p>.995?'Decoding the model.':'Loading the model · '+Math.round(p*100)+'%',18+65*p)});
   progress('Building the scene.',85);
   gltf.scene.scale.set(X/1.90,1,X/1.90);
   gltf.scene.traverse(o=>{
@@ -3464,7 +3470,7 @@ draco._loadLibrary=async (name,type)=>{
   view(startView);light(atNight);
   // Developer diagnostics are read-only. The automated input tests use the same event handlers as visitors.
   if(current.searchParams.has('inspect'))globalThis.sabaiInfo=()=>({
-    version:11,revision:0,baked:field11.ok,planUnit:X,active,mode:walk.active?(walk.third?'follow':'walk'):'orbit',
+    version:11,revision:1,baked:field11.ok,planUnit:X,active,mode:walk.active?(walk.third?'follow':'walk'):'orbit',
     ...walk.metrics,quality:settings.quality,night:night.value,dimensions:[canvas.width,canvas.height],
     calls:render.info.render.calls,shadow:!!key.shadow.map,visible:avatar.root.visible,
     bones:avatar.root.children.find(m=>m.isSkinnedMesh)?.skeleton?.bones?.length,

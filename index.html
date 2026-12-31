@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sathya Gnana Sabai · Vadalur in 3D · V10</title>
+<title>Sathya Gnana Sabai · Vadalur in 3D · V10.1</title>
 <meta name="description" content="An interactive architectural study of Sathya Gnana Sabai in Vadalur, Tamil Nadu. Visit the hall, roof, gardens and entrance by day or by night.">
 <meta name="theme-color" content="#12222d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='8' width='32' height='32' fill='%2314232a'/%3E%3Cpath d='M6 23V12L16 6L26 12V23ZM6 12H26M12 23V15H20V23' fill='none' stroke='%23ffe4aa' stroke-width='1.8'/%3E%3C/svg%3E">
@@ -427,6 +427,8 @@ For more information, please refer to <http://unlicense.org>
 </header>
 <section id="settings" aria-labelledby="settings-title" hidden>
 <h2 id="settings-title">Camera &amp; graphics</h2>
+<label for="footprint">Plan width <select id="footprint"><option value="expanded">Expanded · 55 m</option><option value="map">Map study · 32 m</option></select></label>
+<p>Changing the plan reloads this viewpoint. The map study fits the roof span seen from above. Heights and walking speed stay fixed. Both plans are estimates.</p>
 <button id="close-settings" title="Close" aria-label="Close settings">×</button>
 <label for="sensitivity">Look sensitivity <output id="senseVal">100%</output></label>
 <input id="sensitivity" type="range" min="35" max="220" step="5" value="100">
@@ -1047,7 +1049,7 @@ function makeAvatar(T) {
     sheet.name='Visitor | moving umbra';sheet.frustumCulled=false;
     sheet.renderOrder=-5;root.add(sheet);
     const paint=ground.attributes.position,clearColor=new T.Color();
-    const X=1.90;
+    const X=(typeof PLAN_UNIT==="number"?PLAN_UNIT:1.90);
     return function draw(renderer){
       const {x,y,z}=root.position,px=x/X,pz=z/X,ax=abs(px);
       const oct=max(ax,abs(pz),(ax+abs(pz))*Math.SQRT1_2);
@@ -1383,7 +1385,7 @@ function makeWalk({T,camera,controls,renderer,model,stage,requestFrame,onChange,
   const {abs,sin,cos,hypot,max,min,atan2}=Math, clamp=T.MathUtils.clamp;
   // Plan coordinates are shared with the satellite-aligned minimap. Heights
   // and velocities are always metres in the enlarged, Y-up scene.
-  const X=1.90,Y=1.30,eye=1.626,keys=new Set(),pointers=new Map();
+  const X=(typeof PLAN_UNIT==="number"?PLAN_UNIT:1.90),Y=1.30,eye=1.626,keys=new Set(),pointers=new Map();
   let vx=0,vz=0,windup=0,airTime=0,turnRate=0,idleClock=0;
   const followPos=new T.Vector3();
   const ray=new T.Raycaster(), cursor=new T.Vector2(), direction=new T.Vector3();
@@ -1466,8 +1468,8 @@ function makeWalk({T,camera,controls,renderer,model,stage,requestFrame,onChange,
     const q=depth/run,whole=Math.floor(q),t=ramp(q-whole,0,.125);
     return rise*.2*min(5,whole+t*t*(3-2*t));
   }
-  const sideFirst=5.91-(1.5875*.78)*1.56/X;
-  const sidePitch=.291*.78*1.56/X;
+  const sideFirst=5.91-(1.5875*.78)*1.56/1.90;
+  const sidePitch=.291*.78*1.56/1.90;
   const inChain=(x,z)=>abs(oct(x,z)-19.65)<.218 && z<16.99 ||
     abs(x-11.017)<.226&&z>16.60&&z<20.89;
   const pillar=(x,z)=>abs(abs(x)-5.024)<.49 && abs((z-32.852)/3.3515-Math.round((z-32.852)/3.3515))<.152;
@@ -2037,7 +2039,7 @@ function makeMotion(T,cam,controls) {
   const before=new T.Vector3(),focus=new T.Vector3(),probe=new T.Vector3();
   const clamp=T.MathUtils.clamp;let valid=false;
   function occupied(p){
-    const y=p.y/1.30,x=Math.abs(p.x)/1.90,z=p.z/1.90,az=Math.abs(z),r=Math.max(x,az,(x+az)*Math.SQRT1_2);
+    const y=p.y/1.30,x=Math.abs(p.x)/PLAN_UNIT,z=p.z/PLAN_UNIT,az=Math.abs(z),r=Math.max(x,az,(x+az)*Math.SQRT1_2);
     if(y<.19)return true;
     if(r<15.1){
       if(y<1.13||r<11.96&&y<5.29)return true;
@@ -2091,7 +2093,7 @@ function makeMotion(T,cam,controls) {
     if(occupied(cam.position)){
       if(valid&&!snap){cam.position.copy(before);controls.target.copy(focus)}
       else{
-        cam.position.set(0,3.08,20.07*1.90);controls.target.set(0,3.91,11.91*1.90);
+        cam.position.set(0,3.08,20.07*PLAN_UNIT);controls.target.set(0,3.91,11.91*PLAN_UNIT);
       }
     }
     valid=true;before.copy(cam.position);focus.copy(controls.target);
@@ -2275,7 +2277,7 @@ function addLawns(T,scene,cam,night,compact){
     ].join('\n'));
   };
   const boxSize=2.5,frustum=new T.Frustum(),matrix=new T.Matrix4();
-  const group=new T.Group();group.name='Ten planted lawns';group.scale.set(1.90,1.30,1.90);scene.add(group);group.updateMatrixWorld();
+  const group=new T.Group();group.name='Ten planted lawns';group.scale.set(PLAN_UNIT,1.30,PLAN_UNIT);scene.add(group);group.updateMatrixWorld();
   const layers=[];
   // Layers overlap. Reduce the height and width, not opacity, as a layer recedes.
   function layer(label,tufts,leaves,density,radius,width,reach,curved){
@@ -2399,7 +2401,7 @@ function makeMarbleMirror(T,render,scene,cam,compact,marbleMaterials){
     if(Array.isArray(m)?m.some(s=>materials.has(s)):materials.has(m))floor.push(obj);
   });
   if(!floor.length)return skip;
-  const H=.9754*1.30, X=8.30*1.90, low=11.9*1.90, high=25.95*1.90;
+  const H=.9754*1.30, X=8.30*PLAN_UNIT, low=11.9*PLAN_UNIT, high=25.95*PLAN_UNIT;
   const bounds=new T.Box3(new T.Vector3(-X,H-.025,low),new T.Vector3(X,H+.025,high));
   const reverseY=new T.Matrix4().makeScale(1,-1,1);
   const reflection=reverseY.clone().setPosition(0,2*H,0);
@@ -2551,7 +2553,7 @@ function makeDust8(T,scene,camera,night,compact,request){
       y=1.49+r()*1.94;z=25.32;
     }
     const step=(y-1.12)*r()/.697;
-    xyz.push((x-.87*step)*1.90,(y-.697*step)*1.30,(z-.445*step)*1.90);
+    xyz.push((x-.87*step)*PLAN_UNIT,(y-.697*step)*1.30,(z-.445*step)*PLAN_UNIT);
     phases.push(6.28318*r(),r(),r());
   }
   const geo=new T.BufferGeometry();
@@ -2600,7 +2602,7 @@ function makeDust8(T,scene,camera,night,compact,request){
 }
 
 // The full links remain on the nearest sections. Beyond the point at which
-// their 18 mm rod projects to a fraction of a pixel, draw the two strand paths.
+// their 21 mm rod projects to a fraction of a pixel, draw the two strand paths.
 function chainLevels(T,scene,cam,compact,settings){
   const corners=[[11.016972,16.772324],[19.65,8.139296],[19.65,-8.139296],[8.139296,-19.65],[-8.139296,-19.65],[-19.65,-8.139296],[-19.65,8.139296],[-11.016972,16.772324]];
   const labels=['SE','E','NE','N','NW','W','SW'],counts=[6,7,8,8,8,7,6],entries=[];
@@ -2614,12 +2616,17 @@ function chainLevels(T,scene,cam,compact,settings){
     const pos=[],norm=[],ix=[],a=corners[i],b=corners[i+1];
     const n=counts[i],dx=(b[0]-a[0])/n,dz=(b[1]-a[1])/n,L=Math.hypot(dx,dz);
     for(let j=0;j<n;j++)for(let row=0;row<2;row++){
-      const h=row?.508:.669, drop=h-(row?.082:.161),base=pos.length/3;
+      const h=row?.239:.502, drop=h-.078,base=pos.length/3;
+      const index=counts.slice(0,i).reduce((a,b)=>a+b,1)+j;
+      const arm=row?.87+.18*Math.cos(index*1.36):1.31+.32*Math.sin(index*1.735);
       for(let t=0;t<=14;t++){
-        const u=t/14,r=j+.048+.904*u, y=h-4*drop*u*(1-u);
+        const u=t/14,r=j+u,dist=Math.max(0,Math.min(u,1-u)*L*1.90-.175);
+        const f=Math.max(0,1-dist/arm);
+        const y=.078+drop*(Math.cosh(f)-1)/(Math.cosh(1)-1);
+        const across=Math.sin(Math.min(1,dist/.55)*Math.PI/2)*(row?-.093:.093)/1.90;
         for(let k=0;k<4;k++){
           const nx=Math.cos(k*Math.PI/2)*dz/L,nz=-Math.cos(k*Math.PI/2)*dx/L,ny=Math.sin(k*Math.PI/2);
-          pos.push(a[0]+r*dx+.015*nx,(y+.028*ny)/1.30,a[1]+r*dz+.015*nz);
+          pos.push(a[0]+r*dx+across*dz/L+.015*nx,(y+.028*ny)/1.30,a[1]+r*dz-across*dx/L+.015*nz);
           norm.push(nx,ny,nz);
           if(t>0){let p=base+4*t+k,q=base+4*t+(k+1)%4;ix.push(p-4,q-4,p,q-4,q,p)}
         }
@@ -2644,6 +2651,8 @@ function chainLevels(T,scene,cam,compact,settings){
 }
 
 
+const MAP_COMPARISON=new URL(location.href).searchParams.get('scale')==='map';
+const PLAN_UNIT=MAP_COMPARISON?1.10:1.90;
 const el=id=>document.getElementById(id);
 const canvas=el('scene'),loading=el('loading'),msg=el('status'),bar=el('bar');
 function progress(text,p){msg.textContent=text;bar.style.width=p+'%'}
@@ -2698,7 +2707,7 @@ async function start(){
   const enforceWalls=makeMotion(T,cam,controls);
   const paintFrame=makeContactPass(T,render,scene,cam,compact);
   let drawAvatarShadow=()=>{},refreshGrass=()=>{},refreshMirror=()=>{},updateDust=()=>{},dirtyMirror=true;
-  const X=1.90,Y=1.30;
+  const X=PLAN_UNIT,Y=1.30;
   controls.enableDamping=false;controls.rotateSpeed=.58;controls.zoomSpeed=.94;
   controls.panSpeed=.86;controls.target.set(0,6,3);
   const boundsLow=V(-85*X,.18,-72*X),boundsHigh=V(85*X,33*Y,112*X);
@@ -2783,6 +2792,7 @@ void main(){
   });
   const lamps=new Set(),mats=new Set();
   const litCode=`uniform float night;
+uniform float planUnit;
 uniform int surfaceKind;
 varying vec3 where;
 float salt(vec2 p){
@@ -2799,7 +2809,7 @@ void treatSurface(inout vec3 c,vec3 p){
   if(surfaceKind==9){
     // Compacted ochre earth. Use true metre scales and filter out subpixel
     // grit independently of the much wider wear patterns.
-    x*=1.90;
+    x*=planUnit;
     vec2 d=vec2(0.82*x.x+.572*x.y,-.572*x.x+.82*x.y);
     float farPatch=grain5(x*.044);
     vec2 q=d+vec2(4.5*farPatch,1.8*grain5(x*.089));
@@ -2819,6 +2829,26 @@ void treatSurface(inout vec3 c,vec3 p){
     c=earth*(.945+.055*mottling)*(.973+.054*crust);
     c*=1.-.44*smoothstep(.29,.42,-fleck)+.42*smoothstep(.31,.47,fleck);
     c*=1.-.28*(1.-smoothstep(.004,.064,f))*smoothstep(.809,.918,crust);
+  }else if(surfaceKind==10 || surfaceKind==11){
+    vec2 q=vec2(p.x*planUnit+0.59*p.y,p.z*planUnit+0.93*p.y);
+    float variation=.42*grain5(q*9.36)+.35*grain5(q*35.)+.23*grain5(q*146.);
+    float fade=1.-smoothstep(.003,.049,max(length(dFdx(q)),length(dFdy(q))));
+    if(surfaceKind==10)c=mix(vec3(.054,.020,.009),vec3(.262,.104,.050),smoothstep(.27,.73,variation));
+    else c*=.76+.48*variation;
+    c*=1.+fade*(grain5(q*390.)-.5)*.42;
+  }else if(surfaceKind==12){
+    // Small contrasting insets between octagonal warm clay pavers.
+    vec2 u=p.xz*planUnit/.335;
+    vec2 uv=abs(fract(u)-.5);
+    float width=max(.003,fwidth(u.x)+fwidth(u.y));
+    float corner=uv.x+uv.y-.785;
+    float seam=min(corner>0.?1.:.5-max(uv.x,uv.y),abs(corner)*.707);
+    float inset=smoothstep(-width,width,corner);
+    float relief=1.-smoothstep(.005,.01+width*.42,seam);
+    float variation=grain5(u*.13)*.22+.14*salt(floor(u))+.64;
+    vec3 tones=mix(vec3(.485,.247,.138),vec3(.25,.155,.098),inset);
+    c=mix(c,tones*variation,.79)*(1.-.54*relief*(1.-smoothstep(.06,.56,width)));
+    c*=.94+.12*grain5(u*9.27);
   }else if(surfaceKind==1){
     float broad=.56*grain5(x*.54)+.27*grain5(x*1.85)+.17*grain5(x*5.33);
     float small=.67*grain5(x*18.)+.33*grain5(x*33.);
@@ -2933,7 +2963,7 @@ vec3 illuminate(vec3 p,vec3 N,vec3 albedo){
 // The model and daylight share a coordinate frame. Integrate a short
 // view ray only where it actually passes through the occupied room air.
 vec3 airLight(vec3 radiance,vec3 fragmentPos){
-  vec3 eye=cameraPosition/vec3(1.90,1.30,1.90);
+  vec3 eye=cameraPosition/vec3(planUnit,1.30,planUnit);
   if(eye.y>8.0||abs(eye.x)>16.||eye.z<6.||eye.z>34.)return radiance;
   vec3 path=fragmentPos-eye;
   float total=length(path);
@@ -2967,10 +2997,10 @@ vec3 airLight(vec3 radiance,vec3 fragmentPos){
 }
 `;
   function illumination(shader) {
-    shader.uniforms.night=night;
+    shader.uniforms.night=night;shader.uniforms.planUnit={value:X};
     shader.uniforms.surfaceKind={value:this.userData.kind||0};
-    shader.vertexShader='varying vec3 where;\n'+shader.vertexShader.replace('#include <project_vertex>',
-      '#include <project_vertex>\nwhere=(modelMatrix * vec4(transformed,1.)).xyz / vec3(1.90,1.30,1.90);');
+    shader.vertexShader='uniform float planUnit; varying vec3 where;\n'+shader.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\nwhere=(modelMatrix * vec4(transformed,1.)).xyz / vec3(planUnit,1.30,planUnit);');
     shader.fragmentShader=litCode+'\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       treatSurface(diffuseColor.rgb,where);
@@ -2984,7 +3014,7 @@ vec3 airLight(vec3 radiance,vec3 fragmentPos){
         outgoingLight*=.842+.189*catchLight;
       }
       if(surfaceKind==3 || surfaceKind==4){
-        float subsurface=pow(1.-clamp(dot(wNorm,normalize(cameraPosition-where*vec3(1.90,1.30,1.90))),0.,1.),3.);
+        float subsurface=pow(1.-clamp(dot(wNorm,normalize(cameraPosition-where*vec3(planUnit,1.30,planUnit))),0.,1.),3.);
         outgoingLight+=diffuseColor.rgb*vec3(.074,.059,.044)*(.4+subsurface)*(.9-night*.5);
       }
       outgoingLight=airLight(outgoingLight,where);
@@ -2998,6 +3028,14 @@ draco._loadLibrary=async (name,type)=>{
 };
   draco.setWorkerLimit(compact?2:4);loader.setDRACOLoader(draco);draco.preload();
   const current=new URL(location.href);
+  const sizeOption=el('footprint');
+  sizeOption.value=MAP_COMPARISON?'map':'expanded';
+  sizeOption.onchange=()=>{
+    if(sizeOption.value==='map')current.searchParams.set('scale','map');
+    else current.searchParams.delete('scale');
+    location.assign(current.href);
+  };
+  if(MAP_COMPARISON)el('location').textContent='Map comparison · 32 m';
   const presets={
     hall:[[35.51,2.51,-15.01],[0,5.93,2.89],46],
     gate:[[.33,1.66,105.41],[0,3.03,77.91],36],
@@ -3013,7 +3051,7 @@ draco._loadLibrary=async (name,type)=>{
     east:[[11.7,1.975,22.4175],[0,2.58,22.4175],63],
     west:[[-11.7,1.975,22.4175],[0,2.58,22.4175],63],
     gallery:[[12.87,2.20,3.81],[11.39,2.29,-.34],78],
-    chain:[[12.9,.82,21.91],[11.04,.34,19.42],39],
+    chain:[[11.87,.54,21.63],[11.10,.154,20.52],44],
     field:[[48.15,1.41,17.96],[5,4.51,8.1],49],
     return:[[7.50,2.20,18.25],[7.16,2.21,14.29],70],
     loop:[[-7.50,2.20,18.25],[-7.16,2.21,14.29],70]
@@ -3039,7 +3077,8 @@ draco._loadLibrary=async (name,type)=>{
       (z>19.35?'Cross passage':z<13.94?'Gallery':x< -1.75?(x< -7.2?'Behind Sirsabai':'Sirsabai'):x>1.75?(x>7.2?'Behind Porsabai':'Porsabai'):'Golden doors'):
       (z>32.4&&z<78.6&&Math.abs(x)<10?'Mandapam':z>78&&Math.abs(x)<14?'South gate':
        Math.max(Math.abs(x),Math.abs(z))<15?'Gallery':'Grounds');
-    if(locationLabel.textContent!==area)locationLabel.textContent=area;
+    const caption=(Math.abs(x)<1.74&&z>14.3&&z<18.8)?'Second passage':area;
+    if(locationLabel.textContent!==caption)locationLabel.textContent=caption;
     if(speed>.25 && document.body.classList.contains('show-help'))menu();
   }
   function walking(enabled,third){
@@ -3115,7 +3154,7 @@ draco._loadLibrary=async (name,type)=>{
     if(['sirsabai','porsabai','cross','west','east','loop','return','gallery','chain'].includes(k))ratio=Math.min(1.35,Math.max(1,.76/aspect));
     if(k==='inner')ratio=Math.min(1.44,Math.max(1,.92/aspect));
     if(k==='porch')ratio=Math.min(1.42,Math.max(1,1.99/aspect));
-    const mult=Math.min(1.45,ratio);
+    const mult=Math.min(1.45,ratio)*(MAP_COMPARISON&&['hall','east','west','sirsabai','porsabai','porch','inner','chain','gallery','gate'].includes(k)?1.32:1);
     cam.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(T.MathUtils.degToRad(angle*.5))*mult));
     cam.updateProjectionMatrix();
     cam.position.set(pos[0]*X,pos[1]*Y,pos[2]*X);
@@ -3229,8 +3268,9 @@ draco._loadLibrary=async (name,type)=>{
   progress('Loading the model.',18);
   const startMode=current.searchParams.get('mode'),startWalk=['walk','follow'].includes(startMode);
   const startView=current.searchParams.get('view'),atNight=current.searchParams.get('light')==='night';
-  const gltf=await loader.loadAsync('./garden-web.glb?v=10',ev=>{const p=Math.min(1,ev.loaded/(ev.total||23579456));progress(p>.995?'Decoding the model.':'Loading the model · '+Math.round(p*100)+'%',18+65*p)});
+  const gltf=await loader.loadAsync('./garden-web.glb?v=101',ev=>{const p=Math.min(1,ev.loaded/(ev.total||23966980));progress(p>.995?'Decoding the model.':'Loading the model · '+Math.round(p*100)+'%',18+65*p)});
   progress('Building the scene.',85);
+  gltf.scene.scale.set(X/1.90,1,X/1.90);
   gltf.scene.traverse(o=>{
     if(!o.isMesh)return;
     o.castShadow=true;o.receiveShadow=true;
@@ -3244,6 +3284,9 @@ draco._loadLibrary=async (name,type)=>{
     let kind=0;
     if(name.includes('Sward | green turf'))kind=1;
     if(name==='Ground | warm sand')kind=9;
+    if(name==='Perimeter | oxidised iron')kind=10;
+    if(name==='Perimeter | dressed stone')kind=11;
+    if(name==='Walkway | terracotta')kind=12;
     if(name.startsWith('Lime |')||name==='Pressed plaster details')kind=2;
     if(name.includes('striated marble'))kind=3+Number(name.slice(-1))%2;
     if(/^(6 \| )?(Sirsabai|Porsabai) /.test(name))kind=5;
@@ -3288,7 +3331,7 @@ draco._loadLibrary=async (name,type)=>{
   view(startView);light(atNight);
   // Developer diagnostics are read-only. The automated input tests use the same event handlers as visitors.
   if(current.searchParams.has('inspect'))globalThis.sabaiInfo=()=>({
-    version:10,active,mode:walk.active?(walk.third?'follow':'walk'):'orbit',
+    version:10,revision:1,planUnit:X,active,mode:walk.active?(walk.third?'follow':'walk'):'orbit',
     ...walk.metrics,quality:settings.quality,night:night.value,dimensions:[canvas.width,canvas.height],
     calls:render.info.render.calls,shadow:!!key.shadow.map,visible:avatar.root.visible,
     bones:avatar.root.children.find(m=>m.isSkinnedMesh)?.skeleton?.bones?.length,
